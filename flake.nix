@@ -28,6 +28,7 @@
           pkgs.cairo
           pkgs.glib
           pkgs.wrapGAppsHook3
+          pkgs.python312Packages.pygobject3
         ];
 
         makeShellHook = { requirementsFile, mode }: ''
@@ -35,10 +36,12 @@
           echo ""
 
           # Set up library paths for native deps
-          export LD_LIBRARY_PATH="${pkgs.portaudio}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          export LD_LIBRARY_PATH="${pkgs.portaudio}/lib:${pkgs.stdenv.cc.cc.lib}/lib:${pkgs.zlib}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
         '' + pkgs.lib.optionalString (mode == "desktop") ''
           export LD_LIBRARY_PATH="${pkgs.gtk3}/lib:${pkgs.webkitgtk_4_1}/lib:${pkgs.cairo}/lib:${pkgs.glib.out}/lib:$LD_LIBRARY_PATH"
           export GI_TYPELIB_PATH="${pkgs.gtk3}/lib/girepository-1.0:${pkgs.webkitgtk_4_1}/lib/girepository-1.0''${GI_TYPELIB_PATH:+:$GI_TYPELIB_PATH}"
+          export PYTHONPATH="${pkgs.python312Packages.pygobject3}/lib/python3.12/site-packages''${PYTHONPATH:+:$PYTHONPATH}"
+          export PYWEBVIEW_GUI=gtk
         '' + ''
 
           # Install Python deps if needed
